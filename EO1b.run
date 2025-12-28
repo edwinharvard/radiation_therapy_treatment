@@ -1,0 +1,30 @@
+reset;
+reset;
+model EO1b.mod;
+data EO1aactual.dat;
+option solver cplex;
+
+### ----- Stage 1: minimize epsilon sum ----- ###
+objective Stage1_Obj;
+solve;
+
+# store epsilon optimum
+let Z1 := Stage1_Obj;
+display "Stage 1 epsilon total =", Z1;
+
+### ----- Stage 2: minimize beam power ----- ###
+objective Stage2_Obj;
+solve;
+
+# Compute dose per pixel
+param dose {ROWS, COLUMNS};
+let {i in ROWS, j in COLUMNS} dose[i,j] :=
+    sum {k in BEAMS} b[k,i,j] * x[k].val;
+
+# Display
+display x;
+display dose;
+
+
+# Export dose matrix (same as before)
+print {i in ROWS}: {j in COLUMNS} dose[i,j] > beamactualb.out;

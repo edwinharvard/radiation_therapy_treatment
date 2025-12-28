@@ -1,0 +1,17 @@
+reset;
+model EO1a.mod;
+data EO1aactual.dat;
+option solver cplex;
+solve;
+
+# Compute dose per pixel
+param dose {ROWS, COLUMNS};
+let {i in ROWS, j in COLUMNS} dose[i,j] :=
+    sum {k in BEAMS} b[k,i,j] * x[k].val;
+
+# Display
+display x;
+display dose;
+
+# Export dose matrix
+print {i in ROWS}: {j in COLUMNS} dose[i,j] > beamactual.out;

@@ -1,0 +1,9 @@
+param num_rows := 60;
+param num_columns := 80;
+param num_beams := 126;
+param M := 2;
+param m := 10;
+
+read {i in ROWS, j in COLUMNS} tumor[i,j] < tumor_raw_actual.txt;
+read {i in ROWS, j in COLUMNS} critical[i,j] < critical_raw_actual.txt;
+read {k in BEAMS, i in ROWS, j in COLUMNS} b[k,i,j] < beam_raw_actual.txt;

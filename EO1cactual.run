@@ -1,0 +1,34 @@
+reset;
+model EO1cactual.mod;
+data EO1cactual.dat;
+option solver cplex;
+
+# Stage 1: minimize epsilon sum, while still being feasible
+objective Stage1_Obj;
+solve;
+
+# store epsilon optimum
+let Z1 := Stage1_Obj;
+display "Stage 1 epsilon total =", Z1;
+
+# Stage 2: minimize total radiation to body and the penalty for hitting border regions
+objective Stage2_Obj;
+solve;
+
+# Compute dose per pixel
+param dose {ROWS, COLUMNS};
+let {i in ROWS, j in COLUMNS} dose[i,j] :=
+    sum {k in BEAMS} b[k,i,j] * x[k].val;
+
+# Display
+display x;
+if card(E) > 0 then {
+    display E;
+} else {
+    print "Set E is empty.";
+};
+display dose;
+
+
+# Export dose matrix (same as before)
+print {i in ROWS}: {j in COLUMNS} dose[i,j] > beamactualc.out;
